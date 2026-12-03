@@ -1,0 +1,17 @@
+[Unit]
+Description=SeaSpeaker kiosk (Chromium a pantalla completa en la táctil)
+After=sea-speaker.service graphical.target
+Wants=sea-speaker.service
+
+[Service]
+Type=simple
+User=pi
+# Requiere una sesión gráfica (X11). Ajusta DISPLAY si usas Wayland.
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/pi/.Xauthority
+ExecStart=/home/pi/sea-speaker/scripts/kiosk.sh http://localhost:8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

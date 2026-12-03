@@ -1,0 +1,15 @@
+[Unit]
+Description=SeaSpeaker backend (traductor de voz offline)
+After=network.target sound.target
+
+[Service]
+Type=simple
+# Ajusta User y rutas a tu instalación.
+User=pi
+WorkingDirectory=/home/pi/sea-speaker
+ExecStart=/home/pi/sea-speaker/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

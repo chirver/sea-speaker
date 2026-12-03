@@ -1,0 +1,96 @@
+# ============================================================
+#  SeaSpeaker - configuración de "packs de idioma"
+# ============================================================
+# Cada idioma es un PACK activable por separado.  Esto permite
+# el modelo de negocio "cobrar por idioma": solo los packs con
+# enabled: true aparecen en la interfaz y se pueden usar.
+#
+# Un pack define:
+#   code    -> código corto interno (ISO 639-1 cuando existe)
+#   name    -> nombre mostrado en la interfaz
+#   argos   -> código que usa Argos Translate para ese idioma
+#   voice   -> cómo se genera la voz:
+#                engine: piper | espeak
+#                model:  (solo piper) ruta al .onnx dentro de voices/
+#                espeak_voice: (solo espeak) código de voz de eSpeak-NG
+#
+# Si un pack no tiene voz Piper, pon engine: espeak como respaldo.
+# ============================================================
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  # Reproducir el audio en el altavoz de la propia Raspberry (modo kiosko).
+  # Si es false, el audio solo se devuelve al navegador.
+  play_on_device: true
+  aplay_device: "default"      # ver 'aplay -l'; "default" suele valer
+
+paths:
+  piper_bin: "piper"           # binario de Piper en el PATH (o ruta absoluta)
+  voices_dir: "voices"         # carpeta con los .onnx de Piper
+
+languages:
+  - code: es
+    name: "Español"
+    argos: es
+    enabled: true
+    voice:
+      engine: piper
+      model: es_ES-sharvard-medium.onnx
+
+  - code: en
+    name: "English"
+    argos: en
+    enabled: true
+    voice:
+      engine: piper
+      model: en_US-amy-medium.onnx
+
+  - code: fr
+    name: "Français"
+    argos: fr
+    enabled: true
+    voice:
+      engine: piper
+      model: fr_FR-siwis-medium.onnx
+
+  - code: de
+    name: "Deutsch"
+    argos: de
+    enabled: true
+    voice:
+      engine: piper
+      model: de_DE-thorsten-medium.onnx
+
+  - code: it
+    name: "Italiano"
+    argos: it
+    enabled: true
+    voice:
+      engine: piper
+      model: it_IT-riccardo-x_low.onnx
+
+  - code: pt
+    name: "Português"
+    argos: pt
+    enabled: true
+    voice:
+      engine: piper
+      model: pt_BR-faber-medium.onnx
+
+  # ---- Ejemplo de pack SIN voz Piper: usa eSpeak-NG como respaldo ----
+  - code: nl
+    name: "Nederlands"
+    argos: nl
+    enabled: false              # desactivado por defecto (demo)
+    voice:
+      engine: espeak
+      espeak_voice: nl
+
+  - code: ru
+    name: "Русский"
+    argos: ru
+    enabled: false
+    voice:
+      engine: espeak
+      espeak_voice: ru

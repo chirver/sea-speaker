@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Modelos descargados (pesan mucho; se bajan con download_models.sh)
+voices/*.onnx
+voices/*.onnx.json
+models/
+
+# Binario de Piper (se descarga en install.sh)
+piper/
+
+# Varios
+*.wav
+.DS_Store
