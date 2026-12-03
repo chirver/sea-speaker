@@ -11,6 +11,11 @@ models/
 # Binario de Piper (se descarga en install.sh)
 piper/
 
+# Licencias / claves (NUNCA subir la clave privada ni la licencia activada)
+vendor_private_key.txt
+license.key
+*.license
+
 # Varios
 *.wav
 .DS_Store

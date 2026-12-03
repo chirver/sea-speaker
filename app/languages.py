@@ -28,6 +28,7 @@ class LanguagePack:
     argos: str
     enabled: bool
     voice: Voice
+    flag: str = ""
 
 
 @dataclass
@@ -38,6 +39,11 @@ class Settings:
     aplay_device: str
     piper_bin: str
     voices_dir: str
+    stream_by_sentence: bool
+    max_sentence_chars: int
+    licensing_enabled: bool
+    public_key: str
+    license_file: str
     languages: List[LanguagePack] = field(default_factory=list)
 
     @property
@@ -58,6 +64,8 @@ def load_settings() -> Settings:
 
     server = raw.get("server", {})
     paths = raw.get("paths", {})
+    tts = raw.get("tts", {})
+    lic = raw.get("licensing", {})
 
     langs: List[LanguagePack] = []
     for item in raw.get("languages", []):
@@ -68,6 +76,7 @@ def load_settings() -> Settings:
                 name=item["name"],
                 argos=item["argos"],
                 enabled=bool(item.get("enabled", False)),
+                flag=item.get("flag", ""),
                 voice=Voice(
                     engine=v.get("engine", "espeak"),
                     model=v.get("model"),
@@ -84,18 +93,31 @@ def load_settings() -> Settings:
     return Settings(
         host=server.get("host", "0.0.0.0"),
         port=int(server.get("port", 8000)),
-        play_on_device=bool(server.get("play_on_device", True)),
+        play_on_device=bool(server.get("play_on_device", False)),
         aplay_device=server.get("aplay_device", "default"),
         piper_bin=paths.get("piper_bin", "piper"),
         voices_dir=voices_dir,
+        stream_by_sentence=bool(tts.get("stream_by_sentence", True)),
+        max_sentence_chars=int(tts.get("max_sentence_chars", 400)),
+        licensing_enabled=bool(lic.get("enabled", False)),
+        public_key=lic.get("public_key", ""),
+        license_file=lic.get("license_file", "license.key"),
         languages=langs,
     )
 
 
+def available_languages(settings: Optional[Settings] = None) -> List[LanguagePack]:
+    """Packs activados Y permitidos por la licencia activa."""
+    from .licensing import load_active
+
+    s = settings or load_settings()
+    info = load_active(s)
+    return [l for l in s.enabled_languages if info.allows(l.code)]
+
+
 def language_catalog() -> List[Dict]:
-    """Lista de idiomas activados para exponer en la API/web."""
-    s = load_settings()
+    """Lista de idiomas disponibles para exponer en la API/web."""
     return [
-        {"code": l.code, "name": l.name, "engine": l.voice.engine}
-        for l in s.enabled_languages
+        {"code": l.code, "name": l.name, "flag": l.flag, "engine": l.voice.engine}
+        for l in available_languages()
     ]

@@ -1,96 +1,73 @@
 # ============================================================
-#  SeaSpeaker - configuración de "packs de idioma"
+#  SeaSpeaker - configuración
 # ============================================================
-# Cada idioma es un PACK activable por separado.  Esto permite
-# el modelo de negocio "cobrar por idioma": solo los packs con
-# enabled: true aparecen en la interfaz y se pueden usar.
+# Cada idioma es un PACK activable por separado (modelo "cobrar por idioma").
+# Un pack aparece en la interfaz solo si:
+#     enabled: true   Y   (licensing.enabled == false  O  está en la licencia)
 #
-# Un pack define:
+# Pack:
 #   code    -> código corto interno (ISO 639-1 cuando existe)
 #   name    -> nombre mostrado en la interfaz
-#   argos   -> código que usa Argos Translate para ese idioma
-#   voice   -> cómo se genera la voz:
-#                engine: piper | espeak
-#                model:  (solo piper) ruta al .onnx dentro de voices/
-#                espeak_voice: (solo espeak) código de voz de eSpeak-NG
+#   flag    -> emoji de bandera para la UI (opcional)
+#   argos   -> código que usa Argos Translate
+#   voice:
+#     engine: piper | espeak
+#     model:  (piper) nombre del .onnx dentro de voices/  (ej: ru_RU-dmitri-medium.onnx)
+#     espeak_voice: (espeak) código de voz de eSpeak-NG
 #
-# Si un pack no tiene voz Piper, pon engine: espeak como respaldo.
+# La ruta de descarga de cada voz Piper se deriva automáticamente del nombre
+# del modelo (ver scripts/download_models.sh), así que para añadir un idioma
+# basta con poner aquí el nombre correcto del .onnx.
 # ============================================================
 
 server:
   host: "0.0.0.0"
   port: 8000
-  # Reproducir el audio en el altavoz de la propia Raspberry (modo kiosko).
-  # Si es false, el audio solo se devuelve al navegador.
-  play_on_device: true
+  # Reproducir el audio en el altavoz de la propia Raspberry (uso headless/API).
+  # En la interfaz web el audio suena en el navegador (en modo kiosko el
+  # navegador ES la Pi, así que suena por su altavoz igualmente).
+  play_on_device: false
   aplay_device: "default"      # ver 'aplay -l'; "default" suele valer
 
 paths:
-  piper_bin: "piper"           # binario de Piper en el PATH (o ruta absoluta)
-  voices_dir: "voices"         # carpeta con los .onnx de Piper
+  piper_bin: "piper/piper"     # binario de Piper (install.sh lo deja aquí) o "piper" si está en PATH
+  voices_dir: "voices"
+
+tts:
+  # Troceo por frases para streaming (menor latencia percibida en textos largos).
+  stream_by_sentence: true
+  max_sentence_chars: 400      # frases más largas se parten por seguridad
+
+# ------------------------------------------------------------
+#  Licencias (sistema de packs de pago, verificación offline)
+# ------------------------------------------------------------
+licensing:
+  enabled: false               # DEMO: false = todos los packs 'enabled' disponibles
+  # Clave PÚBLICA del vendedor (verifica las licencias). Genera la tuya con
+  # scripts/gen_keypair.py y pega aquí la pública. La privada NUNCA se publica.
+  public_key: "EovcvDCMlYZG8Pm2+msFE7JCUWvXhKUHOmGFGwkJhjs="
+  license_file: "license.key"  # donde se guarda la licencia activada
 
 languages:
-  - code: es
-    name: "Español"
-    argos: es
-    enabled: true
-    voice:
-      engine: piper
-      model: es_ES-sharvard-medium.onnx
+  # ---- Packs con voz Piper (natural) ----
+  - { code: es, name: "Español",    flag: "🇪🇸", argos: es, enabled: true,  voice: { engine: piper, model: es_ES-sharvard-medium.onnx } }
+  - { code: en, name: "English",    flag: "🇬🇧", argos: en, enabled: true,  voice: { engine: piper, model: en_US-amy-medium.onnx } }
+  - { code: fr, name: "Français",   flag: "🇫🇷", argos: fr, enabled: true,  voice: { engine: piper, model: fr_FR-siwis-medium.onnx } }
+  - { code: de, name: "Deutsch",    flag: "🇩🇪", argos: de, enabled: true,  voice: { engine: piper, model: de_DE-thorsten-medium.onnx } }
+  - { code: it, name: "Italiano",   flag: "🇮🇹", argos: it, enabled: true,  voice: { engine: piper, model: it_IT-riccardo-x_low.onnx } }
+  - { code: pt, name: "Português",  flag: "🇵🇹", argos: pt, enabled: true,  voice: { engine: piper, model: pt_BR-faber-medium.onnx } }
+  - { code: ru, name: "Русский",    flag: "🇷🇺", argos: ru, enabled: true,  voice: { engine: piper, model: ru_RU-dmitri-medium.onnx } }
+  - { code: zh, name: "中文",        flag: "🇨🇳", argos: zh, enabled: true,  voice: { engine: piper, model: zh_CN-huayan-medium.onnx } }
+  - { code: ar, name: "العربية",     flag: "🇸🇦", argos: ar, enabled: true,  voice: { engine: piper, model: ar_JO-kareem-medium.onnx } }
+  - { code: pl, name: "Polski",     flag: "🇵🇱", argos: pl, enabled: true,  voice: { engine: piper, model: pl_PL-gosia-medium.onnx } }
+  - { code: tr, name: "Türkçe",     flag: "🇹🇷", argos: tr, enabled: true,  voice: { engine: piper, model: tr_TR-dfki-medium.onnx } }
+  - { code: nl, name: "Nederlands", flag: "🇳🇱", argos: nl, enabled: true,  voice: { engine: piper, model: nl_BE-nathalie-medium.onnx } }
+  - { code: cs, name: "Čeština",    flag: "🇨🇿", argos: cs, enabled: true,  voice: { engine: piper, model: cs_CZ-jirka-medium.onnx } }
+  - { code: sv, name: "Svenska",    flag: "🇸🇪", argos: sv, enabled: true,  voice: { engine: piper, model: sv_SE-nst-medium.onnx } }
+  - { code: uk, name: "Українська", flag: "🇺🇦", argos: uk, enabled: true,  voice: { engine: piper, model: uk_UA-ukrainian_tts-medium.onnx } }
 
-  - code: en
-    name: "English"
-    argos: en
-    enabled: true
-    voice:
-      engine: piper
-      model: en_US-amy-medium.onnx
-
-  - code: fr
-    name: "Français"
-    argos: fr
-    enabled: true
-    voice:
-      engine: piper
-      model: fr_FR-siwis-medium.onnx
-
-  - code: de
-    name: "Deutsch"
-    argos: de
-    enabled: true
-    voice:
-      engine: piper
-      model: de_DE-thorsten-medium.onnx
-
-  - code: it
-    name: "Italiano"
-    argos: it
-    enabled: true
-    voice:
-      engine: piper
-      model: it_IT-riccardo-x_low.onnx
-
-  - code: pt
-    name: "Português"
-    argos: pt
-    enabled: true
-    voice:
-      engine: piper
-      model: pt_BR-faber-medium.onnx
-
-  # ---- Ejemplo de pack SIN voz Piper: usa eSpeak-NG como respaldo ----
-  - code: nl
-    name: "Nederlands"
-    argos: nl
-    enabled: false              # desactivado por defecto (demo)
-    voice:
-      engine: espeak
-      espeak_voice: nl
-
-  - code: ru
-    name: "Русский"
-    argos: ru
-    enabled: false
-    voice:
-      engine: espeak
-      espeak_voice: ru
+  # ---- Packs con respaldo eSpeak-NG (sin voz Piper fiable; robótico pero cubre) ----
+  - { code: ja, name: "日本語",      flag: "🇯🇵", argos: ja, enabled: true,  voice: { engine: espeak, espeak_voice: ja } }
+  - { code: ko, name: "한국어",      flag: "🇰🇷", argos: ko, enabled: true,  voice: { engine: espeak, espeak_voice: ko } }
+  - { code: hi, name: "हिन्दी",       flag: "🇮🇳", argos: hi, enabled: true,  voice: { engine: espeak, espeak_voice: hi } }
+  - { code: el, name: "Ελληνικά",   flag: "🇬🇷", argos: el, enabled: true,  voice: { engine: espeak, espeak_voice: el } }
